@@ -23,10 +23,9 @@ const App: React.FC = () => {
       <Header />
       <main>
         <Hero />
+        <ServiceParallax />
         <Mission />
         <WorkGrid />
-        <ServiceParallax />
-        <ClientText />
         <Newsletter />
         <Podcast />
       </main>

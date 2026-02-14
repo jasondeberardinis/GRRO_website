@@ -21,7 +21,7 @@ const Header: React.FC = () => {
         }`}
       >
         <div className="text-xl font-bold uppercase tracking-tighter">
-          EXAMPLE
+          GRRO
         </div>
 
         <nav className="hidden md:flex space-x-8 text-sm font-semibold uppercase tracking-wide">
@@ -31,8 +31,8 @@ const Header: React.FC = () => {
         </nav>
 
         <div className="flex items-center gap-4">
-          <a href="mailto:hello@weareexample.com" className="hidden md:block text-sm font-bold uppercase hover:underline">
-            hello@weareexample.com
+          <a href="mailto:hello@grro.io" className="hidden md:block text-sm font-bold uppercase hover:underline text-[#FF6B35]">
+            hello@grro.io
           </a>
           <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="md:hidden">
             {isMenuOpen ? <X /> : <Menu />}

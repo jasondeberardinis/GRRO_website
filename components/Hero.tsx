@@ -1,130 +1,181 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
 
-const images1 = [
-  "https://picsum.photos/400/500?random=1",
-  "https://picsum.photos/400/500?random=101",
-  "https://picsum.photos/400/500?random=102"
+const logos = [
+  { src: '/logos/group-42545.png', alt: 'Responses' },
+  { src: '/logos/group-42546.png', alt: 'Sheath' },
+  { src: '/logos/gemini.png', alt: "Kelly's Landscaping" },
+  { src: '/logos/logo.png', alt: 'Chargeback' },
+  { src: '/logos/spoil.png', alt: 'Spoil' },
+  { src: '/logos/trending.png', alt: 'Trending' },
+  { src: '/logos/dropship.png', alt: 'Dropship' },
 ];
-
-const images2 = [
-  "https://picsum.photos/400/500?random=2",
-  "https://picsum.photos/400/500?random=201",
-  "https://picsum.photos/400/500?random=202"
-];
-
-const CyclingImage = ({ images, interval = 3000 }: { images: string[], interval?: number }) => {
-  const [index, setIndex] = useState(0);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setIndex((prev) => (prev + 1) % images.length);
-    }, interval);
-    return () => clearInterval(timer);
-  }, [images.length, interval]);
-
-  return (
-    <div className="relative w-full h-full bg-gray-200 overflow-hidden">
-      <AnimatePresence mode="popLayout">
-        <motion.img
-          key={images[index]}
-          src={images[index]}
-          alt="Culture"
-          className="absolute inset-0 w-full h-full object-cover"
-          initial={{ opacity: 0, scale: 1.2 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 1.5, ease: "easeOut" }}
-        />
-      </AnimatePresence>
-    </div>
-  );
-};
 
 const Hero: React.FC = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+
+  // Left side (text) parallax
+  const textY = useTransform(scrollYProgress, [0, 1], [0, -350]);
+  const textScale = useTransform(scrollYProgress, [0, 0.5], [1, 0.75]);
+  const textX = useTransform(scrollYProgress, [0, 0.6], [0, -200]);
+  const textRotateZ = useTransform(scrollYProgress, [0, 0.6], [0, -5]);
+
+  // Right side (video) parallax — moves slower for depth
+  const videoY = useTransform(scrollYProgress, [0, 1], [0, -150]);
+  const videoScale = useTransform(scrollYProgress, [0, 0.5], [1, 1.15]);
+  const videoX = useTransform(scrollYProgress, [0, 0.6], [0, 200]);
+  const videoRotateZ = useTransform(scrollYProgress, [0, 0.6], [0, 3]);
+
+  // Global fade + blur
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
+  const heroBlur = useTransform(scrollYProgress, [0, 0.5], [0, 14]);
+
+  // Marquee
+  const marqueeY = useTransform(scrollYProgress, [0, 1], [0, -120]);
+
+  const line1Words = ['Traditional', 'Agencies'];
+  const line2Words = ['Are', 'Dead...'];
+
+  const wordVariants = {
+    hidden: { y: 120, opacity: 0, rotateX: 90, scale: 0.6 },
+    visible: (i: number) => ({
+      y: 0,
+      opacity: 1,
+      rotateX: 0,
+      scale: 1,
+      transition: {
+        duration: 0.9,
+        delay: i * 0.15,
+        ease: [0.16, 1, 0.3, 1],
+      },
+    }),
+  };
+
   return (
-    <section className="relative min-h-screen flex flex-col justify-center items-center overflow-hidden pt-32 pb-20 bg-[#f4f4f4]">
-      <div className="w-full max-w-[95%] xl:max-w-[90%] mx-auto relative z-10 flex flex-col">
-        
-        {/* Row 1: AN ... EARNED-LED */}
-        <div className="flex justify-between items-end w-full leading-[0.85]">
-             <motion.h1 
-                initial={{ x: -50, opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                transition={{ duration: 0.8 }}
-                className="text-[13vw] font-black uppercase tracking-tight text-slate-900 font-display"
-             >
-                AN
-             </motion.h1>
-             <motion.h1 
-                initial={{ x: 50, opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                transition={{ duration: 0.8 }}
-                className="text-[13vw] font-black uppercase tracking-tight text-slate-900 font-display text-right"
-             >
-                EARNED-LED
-             </motion.h1>
-        </div>
-
-        {/* Row 2: CULTURE */}
-        <div className="leading-[0.85] text-center -mt-[1vw] relative z-0">
-            <motion.h1 
-                initial={{ y: 50, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.8, delay: 0.2 }}
-                className="text-[15vw] font-black uppercase tracking-tight text-slate-900 font-display"
-             >
-                CULTURE
-             </motion.h1>
-        </div>
-
-        {/* Row 3: AGENCY */}
-        <div className="leading-[0.85] text-center -mt-[1vw]">
-             <motion.h1 
-                initial={{ y: 50, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.8, delay: 0.4 }}
-                className="text-[15vw] font-black uppercase tracking-tight text-slate-900 font-display"
-             >
-                AGENCY
-             </motion.h1>
-        </div>
-
-        {/* Images */}
-        
-        {/* Image 1: Left - overlaps AN/CULTURE */}
-        <motion.div 
-          className="absolute top-[15%] left-[12%] w-[24vw] md:w-[17vw] z-20 rotate-[-6deg] border-4 border-white shadow-2xl aspect-[4/5] overflow-hidden bg-white"
-          initial={{ scale: 0, rotate: -20 }}
-          animate={{ scale: 1, rotate: -6 }}
-          transition={{ delay: 0.8, duration: 0.5 }}
-          whileHover={{ scale: 1.05, rotate: 0, zIndex: 50 }}
+    <section
+      ref={sectionRef}
+      className="relative min-h-screen flex flex-col justify-center overflow-hidden bg-[#f4f4f4]"
+    >
+      <motion.div
+        style={{
+          opacity: heroOpacity,
+          filter: useTransform(heroBlur, (v) => `blur(${v}px)`),
+        }}
+        className="w-full max-w-[92%] mx-auto flex flex-col lg:flex-row items-center gap-10 lg:gap-16 pt-32 pb-32"
+      >
+        {/* Left — Text */}
+        <motion.div
+          style={{ y: textY, scale: textScale, x: textX, rotateZ: textRotateZ }}
+          className="flex-1 text-left"
         >
-          <CyclingImage images={images1} interval={4000} />
+          <h1
+            className="text-[9vw] lg:text-[5vw] font-semibold uppercase leading-[0.9] tracking-normal text-slate-900 font-display"
+            style={{ perspective: '800px' }}
+          >
+            <span className="block overflow-hidden">
+              {line1Words.map((word, i) => (
+                <motion.span
+                  key={word}
+                  className="inline-block mr-[0.15em]"
+                  variants={wordVariants}
+                  initial="hidden"
+                  animate="visible"
+                  custom={i}
+                  style={{ transformOrigin: 'bottom left' }}
+                >
+                  {word}
+                </motion.span>
+              ))}
+            </span>
+            <span className="block overflow-hidden mt-[0.15em] text-[12vw] lg:text-[7vw]">
+              {line2Words.map((word, i) => (
+                <motion.span
+                  key={word}
+                  className="inline-block mr-[0.15em]"
+                  variants={wordVariants}
+                  initial="hidden"
+                  animate="visible"
+                  custom={i + line1Words.length}
+                  style={{ transformOrigin: 'bottom left' }}
+                >
+                  {word}
+                </motion.span>
+              ))}
+            </span>
+          </h1>
+
+          <motion.p
+            initial={{ y: 40, opacity: 0, filter: 'blur(16px)' }}
+            animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
+            transition={{ duration: 1, delay: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-8 text-lg md:text-xl text-slate-500 leading-relaxed self-stretch"
+          >
+            We Build Growth Systems That Speak With Eachother
+          </motion.p>
+
+          <motion.a
+            href="#"
+            initial={{ y: 30, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.9, ease: [0.16, 1, 0.3, 1] }}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.97 }}
+            className="mt-8 inline-block px-12 py-5 bg-slate-900 text-white text-base font-semibold uppercase tracking-widest rounded-full hover:bg-[#FF6B35] transition-colors duration-300"
+          >
+            Get in Touch
+          </motion.a>
         </motion.div>
 
-        {/* Image 2: Right - overlaps CULTURE/AGENCY near the 'E' in Culture */}
-        <motion.div 
-          className="absolute top-[42%] right-[20%] w-[24vw] md:w-[17vw] z-30 rotate-[6deg] border-4 border-white shadow-2xl aspect-[4/5] overflow-hidden bg-white"
-          initial={{ scale: 0, rotate: 20 }}
-          animate={{ scale: 1, rotate: 6 }}
-          transition={{ delay: 1, duration: 0.5 }}
-           whileHover={{ scale: 1.05, rotate: 0, zIndex: 50 }}
+        {/* Right — Video */}
+        <motion.div
+          style={{ y: videoY, scale: videoScale, x: videoX, rotateZ: videoRotateZ }}
+          initial={{ opacity: 0, scale: 0.8, x: 100, rotateY: -15 }}
+          animate={{ opacity: 1, scale: 1, x: 0, rotateY: 0 }}
+          transition={{ duration: 1.2, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          className="flex-1 w-full max-w-full lg:max-w-[50%]"
         >
-          <CyclingImage images={images2} interval={3500} />
+          <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-black shadow-2xl">
+            <video
+              className="w-full h-full object-cover"
+              src="https://videos.pexels.com/video-files/3571264/3571264-uhd_2560_1440_30fps.mp4"
+              autoPlay
+              muted
+              loop
+              playsInline
+            />
+            {/* Subtle gradient overlay */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent pointer-events-none" />
+          </div>
         </motion.div>
+      </motion.div>
 
-         {/* Side Text - Right Aligned */}
-        <div className="absolute top-[55%] right-0 md:right-[2%] w-40 md:w-64 text-left hidden lg:block z-40">
-            <p className="text-base font-medium text-slate-800 leading-tight mb-4">
-                In a world overloaded with noise, brands don't win by chasing attention—they earn it.
-            </p>
-            <div className="flex items-center gap-2 text-sm font-bold uppercase cursor-pointer hover:underline">
-                <span className="text-xl leading-none">↳</span> <span>WHAT WE DO</span>
+      {/* Logo Marquee */}
+      <motion.div
+        style={{ y: marqueeY }}
+        initial={{ opacity: 0, y: 60 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 1, delay: 1 }}
+        className="absolute bottom-12 left-0 w-full overflow-hidden"
+      >
+        <div className="flex w-max animate-marquee items-center">
+          {[...logos, ...logos, ...logos, ...logos].map((logo, i) => (
+            <div
+              key={i}
+              className="flex-shrink-0 mx-10 md:mx-16 flex items-center justify-center h-12"
+            >
+              <img
+                src={logo.src}
+                alt={logo.alt}
+                className="h-10 md:h-12 w-auto object-contain opacity-40 grayscale hover:opacity-100 hover:grayscale-0 transition-all duration-300"
+              />
             </div>
+          ))}
         </div>
-
-      </div>
+      </motion.div>
     </section>
   );
 };

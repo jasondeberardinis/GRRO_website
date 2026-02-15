@@ -76,7 +76,8 @@ const CaseStudies: React.FC = () => {
           {caseStudies.map((study, index) => (
             <motion.div
               key={study.id}
-              className="group bg-slate-900 rounded-2xl p-6 lg:p-8 flex flex-col cursor-pointer transition-shadow duration-300 hover:shadow-2xl"
+              className="group bg-slate-900 rounded-2xl p-6 lg:p-8 flex flex-col cursor-pointer transition-all duration-300"
+              style={{ boxShadow: '0 15px 40px rgba(255,255,255,0.05), 0 6px 16px rgba(0,0,0,0.25)' }}
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}

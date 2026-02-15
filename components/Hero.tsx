@@ -161,7 +161,7 @@ const Hero: React.FC = () => {
         transition={{ duration: 1, delay: 1 }}
         className="absolute bottom-12 left-0 w-full overflow-hidden"
       >
-        <div className="flex w-max animate-marquee items-center">
+        <div className="flex w-max animate-marquee items-center hover:[animation-play-state:paused]">
           {[...logos, ...logos, ...logos, ...logos].map((logo, i) => (
             <div
               key={i}

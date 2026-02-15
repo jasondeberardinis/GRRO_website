@@ -67,7 +67,7 @@ const FounderCardAnimated = ({
         willChange: 'transform, opacity, filter',
       }}
     >
-      <div className="bg-slate-800 rounded-2xl p-5 lg:p-6 w-full shadow-2xl border border-white/5">
+      <div className="bg-slate-800 rounded-2xl p-5 lg:p-6 w-full border border-white/5" style={{ boxShadow: '0 20px 50px rgba(255,255,255,0.07), 0 8px 20px rgba(0,0,0,0.3)' }}>
         <div className="w-full aspect-[4/5] rounded-xl overflow-hidden mb-4 relative">
           {imgError ? (
             <div
@@ -231,7 +231,8 @@ const MobileMissionTeam = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-40px' }}
             transition={{ duration: 0.6, delay: index * 0.1 }}
-            className="bg-slate-800 rounded-2xl p-6 w-full max-w-[340px] shadow-2xl border border-white/5"
+            className="bg-slate-800 rounded-2xl p-6 w-full max-w-[340px] border border-white/5"
+            style={{ boxShadow: '0 20px 50px rgba(255,255,255,0.07), 0 8px 20px rgba(0,0,0,0.3)' }}
           >
             <div className="w-full aspect-[4/5] rounded-xl overflow-hidden mb-5 relative">
               <div

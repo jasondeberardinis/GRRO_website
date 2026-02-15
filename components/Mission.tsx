@@ -68,7 +68,7 @@ const Mission: React.FC = () => {
     <div className="relative h-[250vh] -mb-[100vh]">
       <div ref={stickyRef} className="sticky top-0 h-screen bg-white flex items-center justify-center relative z-10">
         <div className="text-center px-6">
-          <div className="text-5xl md:text-8xl lg:text-9xl font-semibold uppercase leading-[0.95] tracking-normal text-black font-display flex flex-wrap justify-center gap-x-[0.25em]">
+          <div className="text-5xl md:text-8xl lg:text-9xl font-semibold uppercase leading-[0.95] tracking-normal text-black font-display flex flex-wrap justify-center gap-x-[0.25em] max-w-[90%] md:max-w-[80%] lg:max-w-[900px] mx-auto">
             {words.map((w, i) => (
               <WordItem
                 key={i}

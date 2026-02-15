@@ -1,16 +1,36 @@
 import React, { useEffect } from 'react';
+import { Routes, Route } from 'react-router-dom';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import Mission from './components/Mission';
-import WorkGrid from './components/WorkGrid';
+import CaseStudies from './components/CaseStudies';
 import ServiceParallax from './components/ServiceParallax';
-import ClientText from './components/ClientText';
-import Newsletter from './components/Newsletter';
+import Process from './components/Process';
+import ContentCarousel from './components/ContentCarousel';
 import Footer from './components/Footer';
-import Podcast from './components/Podcast';
+import MissionTeam from './components/MissionTeam';
+import FinalCTA from './components/FinalCTA';
+import BlogIndex from './pages/BlogIndex';
+import BlogPost from './pages/BlogPost';
+
+const HomePage: React.FC = () => (
+  <div className="bg-[#f2f2f2] text-black min-h-screen selection:bg-black selection:text-white">
+    <Header />
+    <main>
+      <Hero />
+      <ServiceParallax />
+      <Mission />
+      <CaseStudies />
+      <Process />
+      <ContentCarousel />
+      <MissionTeam />
+      <FinalCTA />
+    </main>
+    <Footer />
+  </div>
+);
 
 const App: React.FC = () => {
-  // Smooth scroll behavior hack for a more "luxurious" feel
   useEffect(() => {
     document.documentElement.style.scrollBehavior = 'smooth';
     return () => {
@@ -19,18 +39,11 @@ const App: React.FC = () => {
   }, []);
 
   return (
-    <div className="bg-[#f2f2f2] text-black min-h-screen selection:bg-black selection:text-white">
-      <Header />
-      <main>
-        <Hero />
-        <ServiceParallax />
-        <Mission />
-        <WorkGrid />
-        <Newsletter />
-        <Podcast />
-      </main>
-      <Footer />
-    </div>
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/blog" element={<BlogIndex />} />
+      <Route path="/blog/:slug" element={<BlogPost />} />
+    </Routes>
   );
 };
 

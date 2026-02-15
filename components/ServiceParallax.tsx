@@ -116,7 +116,7 @@ const ServiceSection = ({ title, sub, image, variant }: { title: string; sub: st
             <div className="text-center px-4">
               <motion.p
                 style={{ y: subtitleY, opacity: anim.subOpacity }}
-                className="text-white text-xs md:text-sm font-bold uppercase tracking-[0.3em] mb-6"
+                className="text-[#FF6B35] text-xs md:text-sm font-bold uppercase tracking-[0.3em] mb-6"
               >
                 {sub}
               </motion.p>

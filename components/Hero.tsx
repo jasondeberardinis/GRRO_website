@@ -114,7 +114,7 @@ const Hero: React.FC = () => {
             transition={{ duration: 1, delay: 0.7, ease: [0.16, 1, 0.3, 1] }}
             className="mt-8 text-lg md:text-xl text-slate-500 leading-relaxed self-stretch"
           >
-            We Build Growth Systems That Speak With Eachother
+            We Build Modern Growth Systems That Speak With Each Other
           </motion.p>
 
           <motion.a

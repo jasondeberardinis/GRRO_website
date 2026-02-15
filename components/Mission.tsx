@@ -1,37 +1,63 @@
-import React, { useRef } from 'react';
-import { motion, useScroll, useTransform, MotionValue } from 'framer-motion';
+import React, { useRef, useState, useEffect } from 'react';
+import { motion, useScroll, useTransform, useMotionValueEvent, MotionValue } from 'framer-motion';
 
-const WordItem = ({ text, color, index, scrollYProgress }: { text: string; color?: string; index: number; scrollYProgress: MotionValue<number> }) => {
-  // Words start fading in at progress 0.15 (45vh after section pins)
-  // Each word takes 0.04 of progress to fully appear, spaced 0.05 apart
-  const start = 0.15 + index * 0.05;
+const WordItem = ({ text, color, index, progress }: { text: string; color?: string; index: number; progress: number }) => {
+  // Each word fades in over 0.04 of progress, spaced 0.05 apart
+  // All 8 words complete by progress ~0.40
+  const start = 0.02 + index * 0.05;
   const end = start + 0.04;
-  const opacity = useTransform(scrollYProgress, [start, end], [0, 1]);
+  const opacity = progress <= start ? 0 : progress >= end ? 1 : (progress - start) / (end - start);
 
   return (
-    <motion.span
-      className="inline-block"
+    <span
+      className="inline-block transition-none"
       style={{ opacity, color: color || 'inherit' }}
     >
       {text}
-    </motion.span>
+    </span>
   );
 };
 
 const Mission: React.FC = () => {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start start', 'end start'],
-  });
+  const stickyRef = useRef<HTMLDivElement>(null);
+  const [progress, setProgress] = useState(0);
 
-  const seeWhyOpacity = useTransform(scrollYProgress, [0.58, 0.64], [0, 1]);
+  useEffect(() => {
+    const handleScroll = () => {
+      if (!stickyRef.current) return;
+      const rect = stickyRef.current.getBoundingClientRect();
+      const isPinned = Math.abs(rect.top) < 2 && rect.bottom > 0;
+
+      if (!isPinned) {
+        // Only reset when section is still below viewport (not yet reached)
+        if (rect.top > 10) {
+          setProgress(0);
+        }
+        return;
+      }
+
+      const container = stickyRef.current.parentElement;
+      if (!container) return;
+      const containerRect = container.getBoundingClientRect();
+      const scrolled = -containerRect.top;
+      const total = container.offsetHeight - window.innerHeight;
+      if (total <= 0) return;
+
+      setProgress(Math.max(0, Math.min(1, scrolled / total)));
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const seeWhyOpacity = progress <= 0.42 ? 0 : progress >= 0.48 ? 1 : (progress - 0.42) / 0.06;
 
   const words = [
     { text: 'We' },
     { text: 'Are' },
     { text: 'The' },
-    { text: 'GRROTH', color: '#FF6B35' },
+    { text: 'GRROWTH', color: '#FF6B35' },
     { text: 'Agency' },
     { text: 'Of' },
     { text: 'The' },
@@ -39,8 +65,8 @@ const Mission: React.FC = () => {
   ];
 
   return (
-    <div ref={ref} className="relative h-[300vh]">
-      <div className="sticky top-0 h-screen bg-white flex items-center justify-center relative z-10">
+    <div className="relative h-[250vh] -mb-[100vh]">
+      <div ref={stickyRef} className="sticky top-0 h-screen bg-white flex items-center justify-center relative z-10">
         <div className="text-center px-6">
           <div className="text-5xl md:text-8xl lg:text-9xl font-semibold uppercase leading-[0.95] tracking-normal text-black font-display flex flex-wrap justify-center gap-x-[0.25em]">
             {words.map((w, i) => (
@@ -49,11 +75,11 @@ const Mission: React.FC = () => {
                 text={w.text}
                 color={w.color}
                 index={i}
-                scrollYProgress={scrollYProgress}
+                progress={progress}
               />
             ))}
           </div>
-          <motion.div
+          <div
             className="mt-12 flex flex-col items-center gap-3"
             style={{ opacity: seeWhyOpacity }}
           >
@@ -65,7 +91,7 @@ const Mission: React.FC = () => {
             >
               ↓
             </motion.span>
-          </motion.div>
+          </div>
         </div>
       </div>
     </div>
